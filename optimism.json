@@ -1,0 +1,7 @@
+{
+  "id": "optimism-mainnet",
+  "name": "Optimism Mainnet",
+  "type": "optimistic",
+  "da_type": "L1Log",
+  "l1_contract_address": "0xFF00000000000000000000000000000000000010"
+}

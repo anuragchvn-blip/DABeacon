@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: dabeacon-postgres
+    environment:
+      POSTGRES_DB: dabeacon
+      POSTGRES_USER: dabeacon
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U dabeacon" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dabeacon-app
+    environment:
+      DATABASE_URL: postgresql://dabeacon:password@postgres:5432/dabeacon
+      L1_RPC_URL: ${L1_RPC_URL}
+      PORT: 3000
+      ADMIN_API_KEY: ${ADMIN_API_KEY}
+      DA_FETCH_CONCURRENCY: 50
+      IPFS_GATEWAY: https://ipfs.io
+      ARWEAVE_GATEWAY: https://arweave.net
+      POLL_INTERVAL_SECONDS: 30
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL}
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
